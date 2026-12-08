@@ -2,6 +2,11 @@
 {% extends "visualize/planner.html" %}
 {% load static %}
 
+{% block meta %}
+    {{ block.super }}
+    <meta name="apple-itunes-app" content="app-id=6737808561">
+{% endblock meta %}
+
 {% block body_class %}{{ block.super }} planner-page{% endblock %}
 
 {% block templatename %}
@@ -20,6 +25,7 @@
     {{ block.super }}
     <!-- MIDA extra js -->
     <script src="{% static 'legacy_portal/js/wrappers/ol6/ol6_events.js' %}"></script>
+    <script src="https://marcoweb.csse-projects.monmouth.edu/mobile-app-banner.js" defer=""></script>
 {% endblock %}
 
 {% block ADDITIONAL_APP_JAVASCRIPT %}
