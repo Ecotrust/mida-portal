@@ -8,6 +8,13 @@ from shutil import copyfile
 
 
 SCRIPT = Path(__file__).with_name("boostrap_development.py")
+TEMPLATE = SCRIPT.parent.parent / "docker" / ".env.example"
+SECRET_KEYS = (
+    "SECRET_KEY",
+    "DB_PASSWORD",
+    "REDIS_PASSWORD",
+    "DJANGO_SUPERUSER_PASSWORD",
+)
 
 
 class BootstrapTest(unittest.TestCase):
@@ -25,6 +32,9 @@ class BootstrapTest(unittest.TestCase):
         self.scripts = self.app / "scripts"
         self.scripts.mkdir(parents=True)
         copyfile(SCRIPT, self.scripts / SCRIPT.name)
+        self.docker = self.app / "docker"
+        self.docker.mkdir()
+        copyfile(TEMPLATE, self.docker / ".env.example")
         manifest = {
             "repositories": [
                 {
@@ -64,6 +74,10 @@ class BootstrapTest(unittest.TestCase):
         result = self.bootstrap("--dry-run")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(self.checkout.exists())
+        self.assertFalse((self.docker / ".env").exists())
+        self.assertFalse((self.docker / "static").exists())
+        self.assertFalse((self.docker / "media").exists())
+        self.assertFalse((self.docker / "backups").exists())
 
         result = self.bootstrap()
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -84,6 +98,48 @@ class BootstrapTest(unittest.TestCase):
         result = self.bootstrap("--update-existing")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.checkout / "file.txt").read_text(), "second")
+
+    def test_creates_configuration_and_preserves_it_on_rerun(self):
+        result = self.bootstrap()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for directory in ("static", "media", "backups/sql"):
+            self.assertTrue((self.docker / directory).is_dir())
+
+        env = self.docker / ".env"
+        content = env.read_text(encoding="utf-8")
+        template = (self.docker / ".env.example").read_text(encoding="utf-8")
+        template_lines = template.splitlines()
+        env_lines = content.splitlines()
+        self.assertEqual(len(template_lines), len(env_lines))
+        tokens = []
+        for original, configured in zip(template_lines, env_lines):
+            key = original.partition("=")[0]
+            if key in SECRET_KEYS:
+                self.assertTrue(configured.startswith(key + "="))
+                token = configured[len(key) + 1:]
+                self.assertRegex(token, r"^[0-9a-f]{64}$")
+                tokens.append(token)
+            else:
+                self.assertEqual(configured, original)
+        self.assertEqual(len(set(tokens)), len(SECRET_KEYS))
+
+        env.write_text(content + "\nCUSTOM_VALUE=keep\n", encoding="utf-8")
+        result = self.bootstrap()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            env.read_text(encoding="utf-8"), content + "\nCUSTOM_VALUE=keep\n"
+        )
+
+    def test_missing_secret_in_template_is_reported(self):
+        template = self.docker / ".env.example"
+        template.write_text(
+            template.read_text(encoding="utf-8").replace("DB_PASSWORD=\n", ""),
+            encoding="utf-8",
+        )
+        result = self.bootstrap()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("DB_PASSWORD", result.stderr)
+        self.assertFalse((self.docker / ".env").exists())
 
     def test_rejects_non_checkout_destination(self):
         self.checkout.mkdir()

@@ -52,18 +52,9 @@ The resulting workspace has `madrona-portal/` and `madrona-apps/` as siblings, w
 
 ## Configure local services
 
-Run the following from `madrona-apps/mida-portal`:
+The bootstrap script creates `docker/static`, `docker/media`, and `docker/backups/sql`. It also creates `docker/.env` from the template with new random values for `SECRET_KEY`, `DB_PASSWORD`, `REDIS_PASSWORD`, and `DJANGO_SUPERUSER_PASSWORD`. Existing environment files are never overwritten, so rerunning the script preserves your configuration.
 
-```bash
-cp docker/.env.example docker/.env
-mkdir -p docker/static docker/media docker/backups/sql
-```
-
-Set local-only values for `SECRET_KEY`, `DB_PASSWORD`, `REDIS_PASSWORD`, and `DJANGO_SUPERUSER_PASSWORD` in `docker/.env`. Generate suitable random values with:
-
-```bash
-python3 -c 'import secrets; print(secrets.token_hex(32))'
-```
+The generated superuser password is in `docker/.env`. Keep this file private and retain it when using an existing database; changing its database password does not change the password stored in the database.
 
 *Please Note*:
 * The template uses Django development settings and reCAPTCHA test keys. 

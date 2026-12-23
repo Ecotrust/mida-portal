@@ -1,5 +1,7 @@
 import argparse
 import json
+import os
+import secrets
 import shutil
 import subprocess
 import sys
@@ -8,6 +10,12 @@ from urllib.parse import urlparse
 
 
 MANIFEST_PATH = Path(__file__).with_name("development_repositories.json")
+SECRET_KEYS = (
+    "SECRET_KEY",
+    "DB_PASSWORD",
+    "REDIS_PASSWORD",
+    "DJANGO_SUPERUSER_PASSWORD",
+)
 
 
 def load_repositories():
@@ -114,6 +122,49 @@ def prepare_repository(repository, app_root, update_existing, dry_run):
     )
 
 
+def prepare_local_services(app_root, dry_run):
+    docker = app_root / "docker"
+    env_path = docker / ".env"
+
+    if env_path.exists():
+        if not env_path.is_file():
+            raise ValueError(f"Environment path is not a file: {env_path}")
+        print(f"Keeping existing environment file: {env_path}")
+        lines = None
+    else:
+        template = docker / ".env.example"
+        lines = template.read_text(encoding="utf-8").splitlines(keepends=True)
+        keys = [line.partition("=")[0] for line in lines]
+        for key in SECRET_KEYS:
+            if keys.count(key) != 1:
+                raise ValueError(f"{template} must contain exactly one {key} entry.")
+
+    for path in (docker / "static", docker / "media", docker / "backups" / "sql"):
+        if dry_run:
+            print(f"Would ensure directory exists: {path}")
+        else:
+            path.mkdir(parents=True, exist_ok=True)
+            print(f"Ensured directory exists: {path}")
+
+    if lines is None:
+        return
+    if dry_run:
+        print(f"Would create environment file with generated secrets: {env_path}")
+        return
+
+    configured = []
+    for line in lines:
+        key = line.partition("=")[0]
+        if key in SECRET_KEYS:
+            ending = "\n" if line.endswith("\n") else ""
+            line = f"{key}={secrets.token_hex(32)}{ending}"
+        configured.append(line)
+    fd = os.open(env_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as env_file:
+        env_file.writelines(configured)
+    print(f"Created environment file with generated secrets: {env_path}")
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Clone or update the repositories needed for MidA development."
@@ -126,7 +177,7 @@ def main():
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Show the planned clone or update operations without changing files.",
+        help="Show the planned operations without changing files.",
     )
     arguments = parser.parse_args()
 
@@ -144,6 +195,7 @@ def main():
                 arguments.update_existing,
                 arguments.dry_run,
             )
+        prepare_local_services(app_root, arguments.dry_run)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"Development setup failed: {error}", file=sys.stderr)
         return 1
