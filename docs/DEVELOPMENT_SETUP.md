@@ -5,55 +5,50 @@ This is a guide to running a local MidA portal. The local stack builds the share
 ## Prerequisites
 
 - Docker Desktop or Docker Engine with the Compose v2 plugin
+- Python 3.8+
+- Git
 - [go-task](https://taskfile.dev/installation/) (`brew install go-task` on macOS)
 
-## Clone the workspace
+## Create the workspace
 
-Keep `madrona-portal` and `madrona-apps` as siblings. Taskfile and Compose files depend on relative paths.
+Keep `madrona-portal` and `madrona-apps` as siblings. The MidA Taskfile and Compose files depend on this layout.
 
-### Suggested structure
+First, create the initial folders and clone MidA into its final location:
 
-Make a portals directory to contain both `madrona-portal` and `madrona-apps`. Clone `madrona-portal` and make the `madrona-apps` dir:
-
-```bash
-mkdir -p portals
-cd portals
-mkdir -p madrona-apps
-git clone https://github.com/Ecotrust/madrona-portal.git
-```
-
-Inside `madrona-apps`, clone the MidA repository and every shared app mounted by the local stack or copied into the base image:
+macOS/Linux:
 
 ```bash
-cd madrona-apps
-git clone https://github.com/Ecotrust/mida-portal.git
-git clone https://github.com/Ecotrust/django_url_shortener.git
-git clone https://github.com/Ecotrust/madrona-analysistools.git
-git clone https://github.com/Ecotrust/madrona-features.git
-git clone https://github.com/Ecotrust/madrona-manipulators.git
-git clone https://github.com/Ecotrust/madrona-scenarios.git
-git clone https://github.com/Ecotrust/mp-accounts.git
-git clone https://github.com/Ecotrust/mp-data-manager.git
-git clone https://github.com/Ecotrust/mp-drawing.git
-git clone https://github.com/Ecotrust/mp-explore.git
-git clone https://github.com/Ecotrust/mp-layers.git
-git clone https://github.com/Ecotrust/mp-map-groups.git
-git clone https://github.com/Ecotrust/mp-proxy.git
-git clone https://github.com/Ecotrust/mp-survey.git
-git clone https://github.com/Ecotrust/mp-visualize.git
-git clone https://github.com/Ecotrust/p97-nursery.git
+mkdir -p portals/madrona-apps
+git clone --branch main https://github.com/Ecotrust/mida-portal.git portals/madrona-apps/mida-portal
+cd portals/madrona-apps/mida-portal
+python3 scripts/boostrap_development.py
 ```
 
-The result should include `madrona-portal/` and `madrona-apps/mida-portal/`, with the shared apps alongside MidA under `madrona-apps/`.
-
-To update the checkouts later, pull the platform and the repositories used by this stack:
+Windows PowerShell:
 
 ```bash
-git -C ../madrona-portal pull --ff-only
-for repo in mida-portal django_url_shortener madrona-analysistools madrona-features madrona-manipulators madrona-scenarios mp-accounts mp-data-manager mp-drawing mp-explore mp-layers mp-map-groups mp-proxy mp-survey mp-visualize p97-nursery; do
-  git -C "$repo" pull --ff-only
-done
+New-Item -ItemType Directory -Force portals/madrona-apps
+git clone --branch main https://github.com/Ecotrust/mida-portal.git portals/madrona-apps/mida-portal
+Set-Location portals/madrona-apps/mida-portal
+py scripts/boostrap_development.py
 ```
+
+The script reads `scripts/development_repositories.json` and clones the framework and shared modules into the required sibling locations. New clones use the latest commit on each repository's `main` branch. Existing valid checkouts are left unchanged by default, so rerunning the script will not overwrite local work. The manifest tracks branches, not fixed commits: it does not guarantee identical versions across setups.
+
+To preview the operations without changing files, add `--dry-run`.
+
+To fast-forward existing repositories later, first commit or stash any local changes, then run:
+
+```bash
+python3 scripts/boostrap_development.py --update-existing
+```
+
+This updates only the repositories listed in the manifest, not MidA itself. Update MidA separately with `git pull --ff-only` from its `main` branch. The script stops if a listed checkout has local changes, is on a different branch, has a different origin, or cannot be fast-forwarded. Updates completed before an error remain in place.
+
+On Windows, use `py scripts\boostrap_development.py --update-existing`.
+For Windows Docker development commands below, use WSL 2; the Taskfile includes POSIX shell commands.
+
+The resulting workspace has `madrona-portal/` and `madrona-apps/` as siblings, with `mida-portal/` and the shared modules beneath `madrona-apps/`.
 
 ## Configure local services
 

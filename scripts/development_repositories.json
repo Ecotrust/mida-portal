@@ -1,0 +1,100 @@
+{
+  "repositories": [
+    {
+      "name": "madrona-portal",
+      "url": "https://github.com/Ecotrust/madrona-portal.git",
+      "path": "../../madrona-portal",
+      "branch": "main"
+    },
+    {
+      "name": "django_url_shortener",
+      "url": "https://github.com/Ecotrust/django_url_shortener.git",
+      "path": "../django_url_shortener",
+      "branch": "main"
+    },
+    {
+      "name": "madrona-analysistools",
+      "url": "https://github.com/Ecotrust/madrona-analysistools.git",
+      "path": "../madrona-analysistools",
+      "branch": "main"
+    },
+    {
+      "name": "madrona-features",
+      "url": "https://github.com/Ecotrust/madrona-features.git",
+      "path": "../madrona-features",
+      "branch": "main"
+    },
+    {
+      "name": "madrona-manipulators",
+      "url": "https://github.com/Ecotrust/madrona-manipulators.git",
+      "path": "../madrona-manipulators",
+      "branch": "main"
+    },
+    {
+      "name": "madrona-scenarios",
+      "url": "https://github.com/Ecotrust/madrona-scenarios.git",
+      "path": "../madrona-scenarios",
+      "branch": "main"
+    },
+    {
+      "name": "mp-accounts",
+      "url": "https://github.com/Ecotrust/mp-accounts.git",
+      "path": "../mp-accounts",
+      "branch": "main"
+    },
+    {
+      "name": "mp-data-manager",
+      "url": "https://github.com/Ecotrust/mp-data-manager.git",
+      "path": "../mp-data-manager",
+      "branch": "main"
+    },
+    {
+      "name": "mp-drawing",
+      "url": "https://github.com/Ecotrust/mp-drawing.git",
+      "path": "../mp-drawing",
+      "branch": "main"
+    },
+    {
+      "name": "mp-explore",
+      "url": "https://github.com/Ecotrust/mp-explore.git",
+      "path": "../mp-explore",
+      "branch": "main"
+    },
+    {
+      "name": "mp-layers",
+      "url": "https://github.com/Ecotrust/mp-layers.git",
+      "path": "../mp-layers",
+      "branch": "main"
+    },
+    {
+      "name": "mp-map-groups",
+      "url": "https://github.com/Ecotrust/mp-map-groups.git",
+      "path": "../mp-map-groups",
+      "branch": "main"
+    },
+    {
+      "name": "mp-proxy",
+      "url": "https://github.com/Ecotrust/mp-proxy.git",
+      "path": "../mp-proxy",
+      "branch": "main"
+    },
+    {
+      "name": "mp-survey",
+      "url": "https://github.com/Ecotrust/mp-survey.git",
+      "path": "../mp-survey",
+      "branch": "main"
+    },
+    {
+      "name": "mp-visualize",
+      "url": "https://github.com/Ecotrust/mp-visualize.git",
+      "path": "../mp-visualize",
+      "branch": "main"
+    },
+    {
+      "name": "p97-nursery",
+      "url": "https://github.com/Ecotrust/p97-nursery.git",
+      "path": "../p97-nursery",
+      "branch": "main"
+    }
+  ]
+}
